@@ -1172,6 +1172,278 @@
         getIntakes, setIntakes, toLocalDatetimeStr
       };
     })();
+
+    // ── Chart Module ──────────────────────────────────────────────
+    App.chart = (function() {
+      let chart = null;
+      let currentRange = 'today';
+
+      function getThemeColors() {
+        const style = getComputedStyle(document.documentElement);
+        return {
+          text: style.getPropertyValue('--text').trim(),
+          muted: style.getPropertyValue('--text-muted').trim(),
+          accent: style.getPropertyValue('--accent').trim(),
+          border: style.getPropertyValue('--border').trim(),
+          bg: style.getPropertyValue('--bg-card').trim()
+        };
+      }
+
+      function hexToRgba(hex, alpha) {
+        hex = hex.replace('#', '');
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      function getTimeRange(intakes) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let start, end, resolution;
+
+        if (currentRange === 'today') {
+          start = todayStart;
+          end = new Date(todayStart.getTime() + 24 * 3600000);
+          if (intakes.length > 0) {
+            const settings = App.ui.getMetabolismSettings();
+            const hl = App.metabolism.getEffectiveHalfLife(settings.preset, settings.modifiers, settings.customHalfLife);
+            let testTime = end.getTime();
+            let totalAtEnd = 0;
+            for (const intake of intakes) {
+              totalAtEnd += App.metabolism.caffeineAt(intake.caffeineAmount, (testTime - new Date(intake.time).getTime()) / 3600000, hl);
+            }
+            while (totalAtEnd > 1 && testTime < start.getTime() + 48 * 3600000) {
+              testTime += 3600000;
+              totalAtEnd = 0;
+              for (const intake of intakes) {
+                totalAtEnd += App.metabolism.caffeineAt(intake.caffeineAmount, (testTime - new Date(intake.time).getTime()) / 3600000, hl);
+              }
+            }
+            if (testTime > end.getTime()) end = new Date(testTime);
+          }
+          resolution = 60000;
+        } else {
+          const hours = parseInt(currentRange);
+          start = todayStart;
+          end = new Date(start.getTime() + hours * 3600000);
+          resolution = hours > 24 ? 120000 : 60000;
+        }
+        return { start, end, resolution };
+      }
+
+      function init() {
+        const ctx = document.getElementById('caffeine-chart').getContext('2d');
+        const colors = getThemeColors();
+
+        chart = new Chart(ctx, {
+          type: 'line',
+          data: { datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: {
+                type: 'time',
+                time: { unit: 'hour', displayFormats: { hour: 'HH:mm' } },
+                grid: { color: colors.border },
+                ticks: { color: colors.muted }
+              },
+              y: {
+                min: 0,
+                suggestedMax: 400,
+                grid: { color: colors.border },
+                ticks: { color: colors.muted }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: colors.text } },
+              tooltip: {
+                backgroundColor: colors.bg,
+                titleColor: colors.text,
+                bodyColor: colors.text,
+                borderColor: colors.border,
+                borderWidth: 1
+              }
+            }
+          }
+        });
+
+        document.querySelectorAll('#time-range-buttons button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentRange = btn.dataset.range;
+            document.querySelectorAll('#time-range-buttons button').forEach(b => b.classList.toggle('active', b === btn));
+            update(App.ui.getIntakes());
+          });
+        });
+
+        setInterval(() => { if (chart) update(App.ui.getIntakes()); }, 60000);
+      }
+
+      function update(intakes) {
+        if (!chart) return;
+        const settings = App.ui.getMetabolismSettings();
+        const halfLife = App.metabolism.getEffectiveHalfLife(settings.preset, settings.modifiers, settings.customHalfLife);
+        const colors = getThemeColors();
+        const locale = App.i18n.getLocale();
+        const { start, end, resolution } = getTimeRange(intakes);
+
+        // Total curve
+        const totalData = [];
+        for (let t = start.getTime(); t <= end.getTime(); t += resolution) {
+          let total = 0;
+          for (const intake of intakes) {
+            const hoursElapsed = (t - new Date(intake.time).getTime()) / 3600000;
+            total += App.metabolism.caffeineAt(intake.caffeineAmount, hoursElapsed, halfLife);
+          }
+          totalData.push({ x: new Date(t), y: Math.max(0, total) });
+        }
+
+        // Individual curves
+        const individualDatasets = intakes.map((intake, i) => {
+          const data = [];
+          for (let t = start.getTime(); t <= end.getTime(); t += resolution) {
+            const hoursElapsed = (t - new Date(intake.time).getTime()) / 3600000;
+            const val = App.metabolism.caffeineAt(intake.caffeineAmount, hoursElapsed, halfLife);
+            data.push({ x: new Date(t), y: Math.max(0, val) });
+          }
+          const time = new Date(intake.time);
+          const label = `${String(time.getHours()).padStart(2,'0')}:${String(time.getMinutes()).padStart(2,'0')} (${intake.caffeineAmount}mg)`;
+          return {
+            label, data,
+            borderColor: `hsla(${(i * 60) % 360}, 50%, 60%, 0.5)`,
+            borderWidth: 1, borderDash: [4, 4],
+            pointRadius: 0, fill: false, hidden: true
+          };
+        });
+
+        // Intake markers (scatter dataset)
+        const intakeMarkers = {
+          label: 'Intakes',
+          type: 'scatter',
+          data: intakes.map(intake => {
+            const t = new Date(intake.time).getTime();
+            let total = 0;
+            for (const i of intakes) {
+              const h = (t - new Date(i.time).getTime()) / 3600000;
+              total += App.metabolism.caffeineAt(i.caffeineAmount, h, halfLife);
+            }
+            return { x: new Date(intake.time), y: Math.max(0, total) };
+          }),
+          pointRadius: 5,
+          pointBackgroundColor: colors.accent,
+          pointBorderColor: colors.text,
+          pointBorderWidth: 1,
+          showLine: false
+        };
+
+        const datasets = [
+          {
+            label: App.i18n.t('chart.total', locale),
+            data: totalData,
+            borderColor: colors.accent,
+            backgroundColor: hexToRgba(colors.accent, 0.15),
+            borderWidth: 2.5, pointRadius: 0,
+            fill: true, tension: 0.3
+          },
+          ...individualDatasets,
+          intakeMarkers,
+          {
+            label: App.i18n.t('chart.fda_limit', locale),
+            data: [{ x: start, y: 400 }, { x: end, y: 400 }],
+            borderColor: 'rgba(220, 80, 80, 0.5)',
+            borderWidth: 1, borderDash: [6, 4],
+            pointRadius: 0, fill: false
+          },
+          {
+            label: App.i18n.t('chart.moderate', locale),
+            data: [{ x: start, y: 200 }, { x: end, y: 200 }],
+            borderColor: 'rgba(220, 200, 80, 0.3)',
+            borderWidth: 1, borderDash: [4, 4],
+            pointRadius: 0, fill: false
+          }
+        ];
+
+        chart.data.datasets = datasets;
+        chart.options.scales.x.min = start;
+        chart.options.scales.x.max = end;
+
+        // Now marker via annotation plugin
+        chart.options.plugins.annotation = {
+          annotations: {
+            now: {
+              type: 'line', xMin: new Date(), xMax: new Date(),
+              borderColor: colors.text, borderWidth: 1, borderDash: [4, 4],
+              label: { display: true, content: App.i18n.t('chart.now', locale), position: 'start', color: colors.muted, font: { size: 11 } }
+            }
+          }
+        };
+
+        chart.update('none');
+      }
+
+      function updateTheme() {
+        if (!chart) return;
+        const colors = getThemeColors();
+        chart.options.scales.x.grid.color = colors.border;
+        chart.options.scales.x.ticks.color = colors.muted;
+        chart.options.scales.y.grid.color = colors.border;
+        chart.options.scales.y.ticks.color = colors.muted;
+        chart.options.plugins.legend.labels.color = colors.text;
+        update(App.ui.getIntakes());
+      }
+
+      return { init, update, updateTheme };
+    })();
+
+    App.init = (function() {
+      function boot() {
+        // 1. Theme
+        App.ui.initTheme();
+
+        // 2. Locale
+        const savedLocale = App.storage.loadLocale();
+        const browserLocale = navigator.language;
+        const locale = savedLocale || App.i18n.resolveLocale(browserLocale);
+        document.getElementById('lang-picker').value = locale;
+        App.i18n.apply(locale);
+
+        // 3. Restore metabolism settings
+        const metab = App.storage.loadMetabolism();
+        const presetRadio = document.querySelector(`input[name="cyp-preset"][value="${metab.preset}"]`);
+        if (presetRadio) presetRadio.checked = true;
+        document.getElementById('mod-smoker').checked = metab.modifiers.smoker;
+        document.getElementById('mod-contraceptives').checked = metab.modifiers.contraceptives;
+        document.getElementById('mod-pregnancy').checked = metab.modifiers.pregnancy;
+        if (metab.preset === 'custom') {
+          document.getElementById('custom-slider-row').style.display = '';
+          document.getElementById('custom-half-life').value = metab.customHalfLife;
+          document.getElementById('custom-half-life-display').textContent = `${metab.customHalfLife}h`;
+        }
+        if (metab.preset === 'ultra-fast') document.getElementById('mod-smoker').disabled = true;
+
+        // 4. Restore intakes
+        const intakes = App.storage.loadIntakes();
+        App.ui.setIntakes(intakes);
+
+        // 5. Init UI panels
+        App.ui.initInputPanel();
+        App.ui.initMetabolismPanel();
+        App.ui.initLangPicker();
+
+        // 6. Init chart
+        App.chart.init();
+        App.chart.update(intakes);
+
+        // 7. Wire event listeners
+        document.getElementById('theme-toggle').addEventListener('click', App.ui.toggleTheme);
+        document.getElementById('add-intake').addEventListener('click', App.ui.addIntake);
+      }
+
+      document.addEventListener('DOMContentLoaded', boot);
+      return { boot };
+    })();
   </script>
 </body>
 </html>
