@@ -957,6 +957,221 @@
 
       return { supportedLocales, resolveLocale, t, apply, getLocale, getTranslations, addTranslations };
     })();
+
+    App.ui = (function() {
+      let intakes = [];
+      let activeMethod = 'direct';
+
+      function getIntakes() { return intakes; }
+      function setIntakes(list) { intakes = list; renderIntakeList(); }
+
+      function toLocalDatetimeStr(d) {
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      }
+
+      function initTheme() {
+        const saved = App.storage.loadTheme();
+        const theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+        updateThemeIcon(theme);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.dataset.theme;
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        App.storage.saveTheme(next);
+        updateThemeIcon(next);
+        if (App.chart && App.chart.updateTheme) App.chart.updateTheme();
+      }
+
+      function updateThemeIcon(theme) {
+        const btn = document.getElementById('theme-toggle');
+        if (btn) btn.textContent = theme === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
+      }
+
+      function initInputPanel() {
+        const methodBtns = document.querySelectorAll('.method-btn');
+        const panels = {
+          direct: document.getElementById('input-direct'),
+          brew: document.getElementById('input-brew'),
+          other: document.getElementById('input-other')
+        };
+
+        methodBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeMethod = btn.dataset.method;
+            methodBtns.forEach(b => b.classList.toggle('active', b === btn));
+            Object.entries(panels).forEach(([key, panel]) => {
+              panel.style.display = key === activeMethod ? '' : 'none';
+            });
+          });
+        });
+
+        document.getElementById('brew-method').addEventListener('change', updateEstimate);
+        document.getElementById('coffee-grams').addEventListener('input', updateEstimate);
+        document.getElementById('other-source').addEventListener('change', updateOtherCaffeine);
+
+        const timeInput = document.getElementById('intake-time');
+        timeInput.value = toLocalDatetimeStr(new Date());
+        timeInput.addEventListener('focus', () => {
+          if (!timeInput.value) timeInput.value = toLocalDatetimeStr(new Date());
+        });
+      }
+
+      function updateEstimate() {
+        const method = document.getElementById('brew-method').value;
+        const grams = parseFloat(document.getElementById('coffee-grams').value) || 0;
+        const mg = App.data.calculateCaffeine(method, grams);
+        document.getElementById('estimated-mg').textContent = `\u2248 ${Math.round(mg)} mg`;
+      }
+
+      function updateOtherCaffeine() {
+        const source = document.getElementById('other-source').value;
+        const mg = App.data.otherSources[source]?.caffeine || 0;
+        document.getElementById('other-caffeine-display').textContent = `${mg} mg`;
+      }
+
+      function addIntake() {
+        const timeStr = document.getElementById('intake-time').value;
+        if (!timeStr) return;
+        const time = new Date(timeStr);
+        if (isNaN(time.getTime())) return;
+        document.getElementById('intake-time').value = toLocalDatetimeStr(new Date());
+
+        let entry = { id: crypto.randomUUID(), time: time.toISOString(), inputMethod: activeMethod };
+
+        if (activeMethod === 'direct') {
+          const mg = parseFloat(document.getElementById('caffeine-mg').value);
+          if (!mg || mg < 1 || mg > 2000) return;
+          entry.caffeineAmount = mg;
+        } else if (activeMethod === 'brew') {
+          const method = document.getElementById('brew-method').value;
+          const grams = parseFloat(document.getElementById('coffee-grams').value);
+          if (!grams || grams < 1 || grams > 100) return;
+          entry.brewMethod = method;
+          entry.coffeeGrams = grams;
+          entry.caffeineAmount = Math.round(App.data.calculateCaffeine(method, grams));
+        } else {
+          const source = document.getElementById('other-source').value;
+          entry.otherSource = source;
+          entry.caffeineAmount = App.data.otherSources[source].caffeine;
+        }
+
+        intakes.push(entry);
+        intakes.sort((a, b) => new Date(a.time) - new Date(b.time));
+        App.storage.saveIntakes(intakes);
+        renderIntakeList();
+        if (App.chart && App.chart.update) App.chart.update(intakes);
+      }
+
+      function renderIntakeList() {
+        const container = document.getElementById('intake-entries');
+        const empty = document.getElementById('intake-empty');
+        if (!container) return;
+        const locale = App.i18n.getLocale();
+
+        if (intakes.length === 0) {
+          container.innerHTML = '';
+          if (empty) empty.style.display = '';
+          return;
+        }
+        if (empty) empty.style.display = 'none';
+
+        container.innerHTML = intakes.map(e => {
+          const t = new Date(e.time);
+          const today = new Date();
+          const isToday = t.toDateString() === today.toDateString();
+          const timeHM = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+          const timeStr = isToday ? timeHM : `${t.getDate()}/${t.getMonth()+1} ${timeHM}`;
+          let desc = '';
+          if (e.inputMethod === 'brew') {
+            desc = `${App.i18n.t('brew.' + e.brewMethod, locale)} (${e.coffeeGrams}g)`;
+          } else if (e.inputMethod === 'other') {
+            desc = App.i18n.t('source.' + e.otherSource, locale);
+          } else {
+            desc = App.i18n.t('input.caffeine_mg', locale);
+          }
+          return `<div class="intake-entry" data-id="${e.id}">
+            <span class="intake-time">${timeStr}</span>
+            <span class="intake-desc">${desc}</span>
+            <span class="intake-mg">${e.caffeineAmount} mg</span>
+            <button class="intake-delete" onclick="App.ui.deleteIntake('${e.id}')">&times;</button>
+          </div>`;
+        }).join('');
+      }
+
+      function deleteIntake(id) {
+        intakes = intakes.filter(e => e.id !== id);
+        App.storage.saveIntakes(intakes);
+        renderIntakeList();
+        if (App.chart && App.chart.update) App.chart.update(intakes);
+      }
+
+      function initMetabolismPanel() {
+        const radios = document.querySelectorAll('input[name="cyp-preset"]');
+        const customSlider = document.getElementById('custom-half-life');
+        const customDisplay = document.getElementById('custom-half-life-display');
+        const customRow = document.getElementById('custom-slider-row');
+        const smokerCheckbox = document.getElementById('mod-smoker');
+
+        radios.forEach(r => r.addEventListener('change', () => {
+          const preset = r.value;
+          customRow.style.display = preset === 'custom' ? '' : 'none';
+          smokerCheckbox.disabled = preset === 'ultra-fast';
+          if (preset === 'ultra-fast') smokerCheckbox.checked = false;
+          onMetabolismChange();
+        }));
+
+        [smokerCheckbox, document.getElementById('mod-contraceptives'), document.getElementById('mod-pregnancy')].forEach(cb => {
+          cb.addEventListener('change', onMetabolismChange);
+        });
+
+        customSlider.addEventListener('input', () => {
+          customDisplay.textContent = `${customSlider.value}h`;
+          onMetabolismChange();
+        });
+      }
+
+      function getMetabolismSettings() {
+        const preset = document.querySelector('input[name="cyp-preset"]:checked')?.value || 'average';
+        return {
+          preset,
+          modifiers: {
+            smoker: document.getElementById('mod-smoker')?.checked || false,
+            contraceptives: document.getElementById('mod-contraceptives')?.checked || false,
+            pregnancy: document.getElementById('mod-pregnancy')?.checked || false
+          },
+          customHalfLife: parseFloat(document.getElementById('custom-half-life')?.value || 5)
+        };
+      }
+
+      function onMetabolismChange() {
+        const settings = getMetabolismSettings();
+        App.storage.saveMetabolism(settings);
+        if (App.chart && App.chart.update) App.chart.update(intakes);
+      }
+
+      function initLangPicker() {
+        const picker = document.getElementById('lang-picker');
+        picker.addEventListener('change', () => {
+          const locale = picker.value;
+          App.storage.saveLocale(locale);
+          App.i18n.apply(locale);
+          renderIntakeList();
+          if (App.chart && App.chart.update) App.chart.update(intakes);
+        });
+      }
+
+      return {
+        initTheme, toggleTheme,
+        initInputPanel, updateEstimate, updateOtherCaffeine,
+        addIntake, deleteIntake, renderIntakeList,
+        initMetabolismPanel, getMetabolismSettings, onMetabolismChange,
+        initLangPicker,
+        getIntakes, setIntakes, toLocalDatetimeStr
+      };
+    })();
   </script>
 </body>
 </html>
