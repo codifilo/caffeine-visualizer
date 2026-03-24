@@ -797,6 +797,37 @@
 
       return { presets, modifiers, getEffectiveHalfLife, caffeineAt, findPeak };
     })();
+
+    App.storage = (function() {
+      function tryGet(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+      }
+      function trySet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+
+      function loadIntakes() {
+        const data = tryGet('caffeine-intakes') || [];
+        const cutoff = Date.now() - 48 * 60 * 60 * 1000;
+        const pruned = data.filter(e => new Date(e.time).getTime() > cutoff);
+        if (pruned.length !== data.length) trySet('caffeine-intakes', pruned);
+        return pruned;
+      }
+      function saveIntakes(intakes) { trySet('caffeine-intakes', intakes); }
+
+      function loadMetabolism() {
+        return tryGet('caffeine-metabolism') || { preset: 'average', modifiers: { smoker: false, contraceptives: false, pregnancy: false }, customHalfLife: 5 };
+      }
+      function saveMetabolism(settings) { trySet('caffeine-metabolism', settings); }
+
+      function loadTheme() { try { return localStorage.getItem('caffeine-theme'); } catch { return null; } }
+      function saveTheme(theme) { try { localStorage.setItem('caffeine-theme', theme); } catch {} }
+
+      function loadLocale() { try { return localStorage.getItem('caffeine-locale'); } catch { return null; } }
+      function saveLocale(locale) { try { localStorage.setItem('caffeine-locale', locale); } catch {} }
+
+      return { loadIntakes, saveIntakes, loadMetabolism, saveMetabolism, loadTheme, saveTheme, loadLocale, saveLocale };
+    })();
   </script>
 </body>
 </html>

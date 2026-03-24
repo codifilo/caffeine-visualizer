@@ -78,6 +78,33 @@ function runTests(App) {
   const atHalfLife = App.metabolism.caffeineAt(100, peak.time + 5, 5);
   assertApprox('at peak+halfLife, ~50% of peak', atHalfLife / peak.value, 0.5, 0.1);
 
+  suite('App.storage — Read/Write');
+  App.storage.saveIntakes([{ id: 'test1', time: new Date().toISOString(), caffeineAmount: 100 }]);
+  const loaded = App.storage.loadIntakes();
+  assert('saves and loads intakes', loaded.length === 1);
+  assert('loaded intake has correct id', loaded[0].id === 'test1');
+
+  suite('App.storage — Pruning');
+  const old = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
+  const recent = new Date().toISOString();
+  App.storage.saveIntakes([
+    { id: 'old', time: old, caffeineAmount: 50 },
+    { id: 'new', time: recent, caffeineAmount: 80 }
+  ]);
+  const pruned = App.storage.loadIntakes();
+  assert('prunes entries older than 48h', pruned.length === 1);
+  assert('keeps recent entry', pruned[0].id === 'new');
+
+  suite('App.storage — Metabolism Settings');
+  App.storage.saveMetabolism({ preset: 'slow', modifiers: { smoker: false, contraceptives: true, pregnancy: false }, customHalfLife: 5 });
+  const metab = App.storage.loadMetabolism();
+  assert('loads preset', metab.preset === 'slow');
+  assert('loads modifier', metab.modifiers.contraceptives === true);
+
+  // Cleanup
+  localStorage.removeItem('caffeine-intakes');
+  localStorage.removeItem('caffeine-metabolism');
+
   summary();
 }
 </script></body></html>
