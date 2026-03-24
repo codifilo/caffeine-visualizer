@@ -906,9 +906,597 @@
         }
       };
 
-      // Stub entries for supported locales so resolveLocale can match them
-      TRANSLATIONS['pt-PT'] = {};
-      TRANSLATIONS['pt-BR'] = {};
+      TRANSLATIONS['es'] = {
+        header: { title: 'Visualizador de Cafeína' },
+        input: {
+          title: 'Añadir Ingesta de Cafeína',
+          time: 'Hora',
+          method: {
+            direct: 'Directo (mg)',
+            brew: 'Preparación',
+            other: 'Otro'
+          },
+          caffeine_mg: 'Cafeína (mg)',
+          coffee_grams: 'Café (g)',
+          brew_method: 'Método de Preparación',
+          estimated: 'Estimado: — mg',
+          source: 'Fuente',
+          contains: 'Contiene: — mg',
+          add: 'Añadir Ingesta'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Filtrado / Goteo',
+          french_press: 'Prensa Francesa',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Cafetera Moka',
+          instant: 'Instantáneo'
+        },
+        source: {
+          black_tea: 'Té Negro',
+          green_tea: 'Té Verde',
+          matcha: 'Matcha',
+          energy_drink: 'Bebida Energética',
+          cola: 'Cola'
+        },
+        intake: {
+          title: 'Ingestas de Hoy',
+          empty: 'Aún no se han registrado ingestas de cafeína.'
+        },
+        chart: {
+          title: 'Nivel de Cafeína a lo Largo del Tiempo',
+          yAxis: 'Cafeína (mg)',
+          xAxis: 'Hora',
+          total: 'Cafeína total',
+          fda_limit: 'Límite diario FDA (400mg)',
+          moderate: 'Moderado (200mg)',
+          now: 'Ahora',
+          range: {
+            today: 'Hoy',
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Ajustes de Metabolismo',
+          preset: 'Perfil CYP1A2',
+          ultra_fast: 'Ultrarápido',
+          fast: 'Rápido',
+          average: 'Promedio',
+          slow: 'Lento',
+          very_slow: 'Muy lento',
+          custom: 'Personalizado',
+          half_life: 'Vida media',
+          modifiers: 'Modificadores',
+          smoker: 'Fumador (metabolismo más rápido)',
+          contraceptives: 'Anticonceptivos orales (más lento)',
+          pregnancy: 'Embarazo (mucho más lento)',
+          info: 'La cafeína es metabolizada principalmente por CYP1A2 en el hígado. La vida media promedio es ~5 horas pero varía ampliamente (2-12h) según la genética, el tabaquismo, los medicamentos y el embarazo.'
+        },
+        footer: {
+          disclaimer: 'Esta herramienta es solo para fines informativos. No es consejo médico.',
+          model: 'Modelo: cinética de eliminación de primer orden con vida media configurable.'
+        }
+      };
+
+      TRANSLATIONS['fr'] = {
+        header: { title: 'Visualiseur de Caféine' },
+        input: {
+          title: 'Ajouter une Prise de Caféine',
+          time: 'Heure',
+          method: {
+            direct: 'Direct (mg)',
+            brew: 'Infusion',
+            other: 'Autre'
+          },
+          caffeine_mg: 'Caféine (mg)',
+          coffee_grams: 'Café (g)',
+          brew_method: "Méthode d'Infusion",
+          estimated: 'Estimé : — mg',
+          source: 'Source',
+          contains: 'Contient : — mg',
+          add: 'Ajouter la Prise'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Café Filtre',
+          french_press: 'Cafetière à Piston',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Cafetière Moka',
+          instant: 'Instantané'
+        },
+        source: {
+          black_tea: 'Thé Noir',
+          green_tea: 'Thé Vert',
+          matcha: 'Matcha',
+          energy_drink: 'Boisson Énergisante',
+          cola: 'Cola'
+        },
+        intake: {
+          title: "Prises d'Aujourd'hui",
+          empty: "Aucune prise de caféine enregistrée pour l'instant."
+        },
+        chart: {
+          title: 'Niveau de Caféine au Fil du Temps',
+          yAxis: 'Caféine (mg)',
+          xAxis: 'Heure',
+          total: 'Caféine totale',
+          fda_limit: 'Limite quotidienne FDA (400mg)',
+          moderate: 'Modéré (200mg)',
+          now: 'Maintenant',
+          range: {
+            today: "Aujourd'hui",
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Paramètres du Métabolisme',
+          preset: 'Profil CYP1A2',
+          ultra_fast: 'Ultra-rapide',
+          fast: 'Rapide',
+          average: 'Moyen',
+          slow: 'Lent',
+          very_slow: 'Très lent',
+          custom: 'Personnalisé',
+          half_life: 'Demi-vie',
+          modifiers: 'Modificateurs',
+          smoker: 'Fumeur (métabolisme plus rapide)',
+          contraceptives: 'Contraceptifs oraux (plus lent)',
+          pregnancy: 'Grossesse (beaucoup plus lent)',
+          info: 'La caféine est métabolisée principalement par le CYP1A2 dans le foie. La demi-vie moyenne est d\'environ 5 heures mais varie largement (2-12h) selon la génétique, le tabagisme, les médicaments et la grossesse.'
+        },
+        footer: {
+          disclaimer: 'Cet outil est fourni à titre informatif uniquement. Il ne constitue pas un avis médical.',
+          model: "Modèle : cinétique d'élimination du premier ordre avec demi-vie configurable."
+        }
+      };
+
+      TRANSLATIONS['it'] = {
+        header: { title: 'Visualizzatore di Caffeina' },
+        input: {
+          title: 'Aggiungi Assunzione di Caffeina',
+          time: 'Ora',
+          method: {
+            direct: 'Diretto (mg)',
+            brew: 'Preparazione',
+            other: 'Altro'
+          },
+          caffeine_mg: 'Caffeina (mg)',
+          coffee_grams: 'Caffè (g)',
+          brew_method: 'Metodo di Preparazione',
+          estimated: 'Stimato: — mg',
+          source: 'Fonte',
+          contains: 'Contiene: — mg',
+          add: 'Aggiungi Assunzione'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Caffè Filtro',
+          french_press: 'Caffettiera a Stantuffo',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Moka',
+          instant: 'Istantaneo'
+        },
+        source: {
+          black_tea: 'Tè Nero',
+          green_tea: 'Tè Verde',
+          matcha: 'Matcha',
+          energy_drink: 'Bevanda Energetica',
+          cola: 'Cola'
+        },
+        intake: {
+          title: 'Assunzioni di Oggi',
+          empty: 'Nessuna assunzione di caffeina registrata.'
+        },
+        chart: {
+          title: 'Livello di Caffeina nel Tempo',
+          yAxis: 'Caffeina (mg)',
+          xAxis: 'Ora',
+          total: 'Caffeina totale',
+          fda_limit: 'Limite giornaliero FDA (400mg)',
+          moderate: 'Moderato (200mg)',
+          now: 'Ora',
+          range: {
+            today: 'Oggi',
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Impostazioni Metabolismo',
+          preset: 'Profilo CYP1A2',
+          ultra_fast: 'Ultra-veloce',
+          fast: 'Veloce',
+          average: 'Medio',
+          slow: 'Lento',
+          very_slow: 'Molto lento',
+          custom: 'Personalizzato',
+          half_life: 'Emivita',
+          modifiers: 'Modificatori',
+          smoker: 'Fumatore (metabolismo più veloce)',
+          contraceptives: 'Contraccettivi orali (più lento)',
+          pregnancy: 'Gravidanza (molto più lento)',
+          info: "La caffeina è metabolizzata principalmente dal CYP1A2 nel fegato. L'emivita media è di ~5 ore ma varia ampiamente (2-12h) in base a genetica, fumo, farmaci e gravidanza."
+        },
+        footer: {
+          disclaimer: 'Questo strumento è solo a scopo informativo. Non costituisce un consiglio medico.',
+          model: "Modello: cinetica di eliminazione del primo ordine con emivita configurabile."
+        }
+      };
+
+      TRANSLATIONS['de'] = {
+        header: { title: 'Koffein-Visualisierer' },
+        input: {
+          title: 'Koffeinaufnahme Hinzufügen',
+          time: 'Uhrzeit',
+          method: {
+            direct: 'Direkt (mg)',
+            brew: 'Zubereitung',
+            other: 'Andere'
+          },
+          caffeine_mg: 'Koffein (mg)',
+          coffee_grams: 'Kaffee (g)',
+          brew_method: 'Zubereitungsmethode',
+          estimated: 'Geschätzt: — mg',
+          source: 'Quelle',
+          contains: 'Enthält: — mg',
+          add: 'Aufnahme Hinzufügen'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Filterkaffee',
+          french_press: 'French Press',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Espressokocher',
+          instant: 'Instantkaffee'
+        },
+        source: {
+          black_tea: 'Schwarztee',
+          green_tea: 'Grüntee',
+          matcha: 'Matcha',
+          energy_drink: 'Energydrink',
+          cola: 'Cola'
+        },
+        intake: {
+          title: 'Heutige Aufnahmen',
+          empty: 'Noch keine Koffeinaufnahmen erfasst.'
+        },
+        chart: {
+          title: 'Koffeinspiegel im Zeitverlauf',
+          yAxis: 'Koffein (mg)',
+          xAxis: 'Uhrzeit',
+          total: 'Koffein gesamt',
+          fda_limit: 'FDA-Tageslimit (400mg)',
+          moderate: 'Moderat (200mg)',
+          now: 'Jetzt',
+          range: {
+            today: 'Heute',
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Stoffwechsel-Einstellungen',
+          preset: 'CYP1A2-Profil',
+          ultra_fast: 'Ultraschnell',
+          fast: 'Schnell',
+          average: 'Durchschnittlich',
+          slow: 'Langsam',
+          very_slow: 'Sehr langsam',
+          custom: 'Benutzerdefiniert',
+          half_life: 'Halbwertszeit',
+          modifiers: 'Modifikatoren',
+          smoker: 'Raucher (schnellerer Stoffwechsel)',
+          contraceptives: 'Orale Kontrazeptiva (langsamer)',
+          pregnancy: 'Schwangerschaft (viel langsamer)',
+          info: 'Koffein wird hauptsächlich durch CYP1A2 in der Leber metabolisiert. Die durchschnittliche Halbwertszeit beträgt ~5 Stunden, variiert aber stark (2-12h) je nach Genetik, Rauchen, Medikamenten und Schwangerschaft.'
+        },
+        footer: {
+          disclaimer: 'Dieses Tool dient nur zu Informationszwecken. Es stellt keine medizinische Beratung dar.',
+          model: 'Modell: Eliminationskinetik erster Ordnung mit konfigurierbarer Halbwertszeit.'
+        }
+      };
+
+      TRANSLATIONS['pt-PT'] = {
+        header: { title: 'Visualizador de Cafeína' },
+        input: {
+          title: 'Adicionar Ingestão de Cafeína',
+          time: 'Hora',
+          method: {
+            direct: 'Direto (mg)',
+            brew: 'Preparação',
+            other: 'Outro'
+          },
+          caffeine_mg: 'Cafeína (mg)',
+          coffee_grams: 'Café (g)',
+          brew_method: 'Método de Preparação',
+          estimated: 'Estimado: — mg',
+          source: 'Fonte',
+          contains: 'Contém: — mg',
+          add: 'Adicionar Ingestão'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Café de Filtro',
+          french_press: 'Cafeteira de Êmbolo',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Cafeteira Moka',
+          instant: 'Instantâneo'
+        },
+        source: {
+          black_tea: 'Chá Preto',
+          green_tea: 'Chá Verde',
+          matcha: 'Matcha',
+          energy_drink: 'Bebida Energética',
+          cola: 'Cola'
+        },
+        intake: {
+          title: 'Ingestões de Hoje',
+          empty: 'Ainda não foram registadas ingestões de cafeína.'
+        },
+        chart: {
+          title: 'Nível de Cafeína ao Longo do Tempo',
+          yAxis: 'Cafeína (mg)',
+          xAxis: 'Hora',
+          total: 'Cafeína total',
+          fda_limit: 'Limite diário FDA (400mg)',
+          moderate: 'Moderado (200mg)',
+          now: 'Agora',
+          range: {
+            today: 'Hoje',
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Definições de Metabolismo',
+          preset: 'Perfil CYP1A2',
+          ultra_fast: 'Ultra-rápido',
+          fast: 'Rápido',
+          average: 'Médio',
+          slow: 'Lento',
+          very_slow: 'Muito lento',
+          custom: 'Personalizado',
+          half_life: 'Meia-vida',
+          modifiers: 'Modificadores',
+          smoker: 'Fumador (metabolismo mais rápido)',
+          contraceptives: 'Contracetivos orais (mais lento)',
+          pregnancy: 'Gravidez (muito mais lento)',
+          info: 'A cafeína é metabolizada principalmente pelo CYP1A2 no fígado. A meia-vida média é de ~5 horas, mas varia amplamente (2-12h) com base na genética, tabagismo, medicamentos e gravidez.'
+        },
+        footer: {
+          disclaimer: 'Esta ferramenta destina-se apenas a fins informativos. Não constitui aconselhamento médico.',
+          model: 'Modelo: cinética de eliminação de primeira ordem com meia-vida configurável.'
+        }
+      };
+
+      TRANSLATIONS['pt-BR'] = {
+        header: { title: 'Visualizador de Cafeína' },
+        input: {
+          title: 'Adicionar Ingestão de Cafeína',
+          time: 'Horário',
+          method: {
+            direct: 'Direto (mg)',
+            brew: 'Preparo',
+            other: 'Outro'
+          },
+          caffeine_mg: 'Cafeína (mg)',
+          coffee_grams: 'Café (g)',
+          brew_method: 'Método de Preparo',
+          estimated: 'Estimado: — mg',
+          source: 'Fonte',
+          contains: 'Contém: — mg',
+          add: 'Adicionar Ingestão'
+        },
+        brew: {
+          espresso: 'Espresso',
+          filter: 'Coado / Filtrado',
+          french_press: 'Prensa Francesa',
+          cold_brew: 'Cold Brew',
+          moka_pot: 'Cafeteira Italiana',
+          instant: 'Instantâneo'
+        },
+        source: {
+          black_tea: 'Chá Preto',
+          green_tea: 'Chá Verde',
+          matcha: 'Matcha',
+          energy_drink: 'Energético',
+          cola: 'Cola'
+        },
+        intake: {
+          title: 'Ingestões de Hoje',
+          empty: 'Nenhuma ingestão de cafeína registrada ainda.'
+        },
+        chart: {
+          title: 'Nível de Cafeína ao Longo do Tempo',
+          yAxis: 'Cafeína (mg)',
+          xAxis: 'Horário',
+          total: 'Cafeína total',
+          fda_limit: 'Limite diário FDA (400mg)',
+          moderate: 'Moderado (200mg)',
+          now: 'Agora',
+          range: {
+            today: 'Hoje',
+            '24h': '24h',
+            '36h': '36h',
+            '48h': '48h'
+          }
+        },
+        metabolism: {
+          title: 'Configurações de Metabolismo',
+          preset: 'Perfil CYP1A2',
+          ultra_fast: 'Ultra-rápido',
+          fast: 'Rápido',
+          average: 'Médio',
+          slow: 'Lento',
+          very_slow: 'Muito lento',
+          custom: 'Personalizado',
+          half_life: 'Meia-vida',
+          modifiers: 'Modificadores',
+          smoker: 'Fumante (metabolismo mais rápido)',
+          contraceptives: 'Anticoncepcionais orais (mais lento)',
+          pregnancy: 'Gravidez (muito mais lento)',
+          info: 'A cafeína é metabolizada principalmente pelo CYP1A2 no fígado. A meia-vida média é de ~5 horas, mas varia amplamente (2-12h) com base na genética, tabagismo, medicamentos e gravidez.'
+        },
+        footer: {
+          disclaimer: 'Esta ferramenta é apenas para fins informativos. Não constitui aconselhamento médico.',
+          model: 'Modelo: cinética de eliminação de primeira ordem com meia-vida configurável.'
+        }
+      };
+
+      TRANSLATIONS['zh'] = {
+        header: { title: '咖啡因可视化工具' },
+        input: {
+          title: '添加咖啡因摄入',
+          time: '时间',
+          method: {
+            direct: '直接 (mg)',
+            brew: '冲泡',
+            other: '其他'
+          },
+          caffeine_mg: '咖啡因 (mg)',
+          coffee_grams: '咖啡 (g)',
+          brew_method: '冲泡方式',
+          estimated: '预估：— mg',
+          source: '来源',
+          contains: '含有：— mg',
+          add: '添加摄入'
+        },
+        brew: {
+          espresso: '浓缩咖啡',
+          filter: '滤泡咖啡',
+          french_press: '法压壶',
+          cold_brew: '冷萃咖啡',
+          moka_pot: '摩卡壶',
+          instant: '速溶咖啡'
+        },
+        source: {
+          black_tea: '红茶',
+          green_tea: '绿茶',
+          matcha: '抹茶',
+          energy_drink: '能量饮料',
+          cola: '可乐'
+        },
+        intake: {
+          title: '今日摄入',
+          empty: '尚未记录咖啡因摄入。'
+        },
+        chart: {
+          title: '咖啡因水平随时间变化',
+          yAxis: '咖啡因 (mg)',
+          xAxis: '时间',
+          total: '总咖啡因',
+          fda_limit: 'FDA 每日限量 (400mg)',
+          moderate: '适量 (200mg)',
+          now: '现在',
+          range: {
+            today: '今天',
+            '24h': '24小时',
+            '36h': '36小时',
+            '48h': '48小时'
+          }
+        },
+        metabolism: {
+          title: '代谢设置',
+          preset: 'CYP1A2 预设',
+          ultra_fast: '超快',
+          fast: '快速',
+          average: '平均',
+          slow: '缓慢',
+          very_slow: '非常缓慢',
+          custom: '自定义',
+          half_life: '半衰期',
+          modifiers: '修饰因素',
+          smoker: '吸烟者（代谢更快）',
+          contraceptives: '口服避孕药（更慢）',
+          pregnancy: '怀孕（慢得多）',
+          info: '咖啡因主要由肝脏中的 CYP1A2 代谢。平均半衰期约为 5 小时，但因遗传、吸烟、药物和怀孕而差异很大（2-12小时）。'
+        },
+        footer: {
+          disclaimer: '此工具仅供参考，不构成医疗建议。',
+          model: '模型：具有可配置半衰期的一级消除动力学。'
+        }
+      };
+
+      TRANSLATIONS['ja'] = {
+        header: { title: 'カフェイン ビジュアライザー' },
+        input: {
+          title: 'カフェイン摂取を追加',
+          time: '時刻',
+          method: {
+            direct: '直接入力 (mg)',
+            brew: '抽出',
+            other: 'その他'
+          },
+          caffeine_mg: 'カフェイン (mg)',
+          coffee_grams: 'コーヒー (g)',
+          brew_method: '抽出方法',
+          estimated: '推定：— mg',
+          source: 'ソース',
+          contains: '含有量：— mg',
+          add: '摂取を追加'
+        },
+        brew: {
+          espresso: 'エスプレッソ',
+          filter: 'フィルター / ドリップ',
+          french_press: 'フレンチプレス',
+          cold_brew: 'コールドブリュー',
+          moka_pot: 'モカポット',
+          instant: 'インスタント'
+        },
+        source: {
+          black_tea: '紅茶',
+          green_tea: '緑茶',
+          matcha: '抹茶',
+          energy_drink: 'エナジードリンク',
+          cola: 'コーラ'
+        },
+        intake: {
+          title: '今日の摂取',
+          empty: 'カフェインの摂取記録はまだありません。'
+        },
+        chart: {
+          title: 'カフェイン濃度の時間変化',
+          yAxis: 'カフェイン (mg)',
+          xAxis: '時刻',
+          total: 'カフェイン合計',
+          fda_limit: 'FDA 1日上限 (400mg)',
+          moderate: '適量 (200mg)',
+          now: '現在',
+          range: {
+            today: '今日',
+            '24h': '24時間',
+            '36h': '36時間',
+            '48h': '48時間'
+          }
+        },
+        metabolism: {
+          title: '代謝設定',
+          preset: 'CYP1A2 プリセット',
+          ultra_fast: '超高速',
+          fast: '高速',
+          average: '平均',
+          slow: '低速',
+          very_slow: '非常に低速',
+          custom: 'カスタム',
+          half_life: '半減期',
+          modifiers: '修飾因子',
+          smoker: '喫煙者（代謝が速い）',
+          contraceptives: '経口避妊薬（遅くなる）',
+          pregnancy: '妊娠（大幅に遅くなる）',
+          info: 'カフェインは主に肝臓のCYP1A2によって代謝されます。平均半減期は約5時間ですが、遺伝、喫煙、薬物、妊娠により大きく異なります（2〜12時間）。'
+        },
+        footer: {
+          disclaimer: 'このツールは情報提供のみを目的としています。医学的アドバイスではありません。',
+          model: 'モデル：設定可能な半減期による一次消失速度論。'
+        }
+      };
 
       const supportedLocales = ['en', 'es', 'fr', 'it', 'de', 'pt-PT', 'pt-BR', 'zh', 'ja'];
 

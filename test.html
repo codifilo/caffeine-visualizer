@@ -119,6 +119,26 @@ function runTests(App) {
   assert('en has input.add', App.i18n.t('input.add', 'en') !== undefined);
   assert('en has metabolism.slow', App.i18n.t('metabolism.slow', 'en') !== undefined);
 
+  suite('App.i18n — Translation Completeness');
+  const enKeys = getAllKeys(App.i18n.getTranslations()['en']);
+  App.i18n.supportedLocales.forEach(locale => {
+    if (locale === 'en') return;
+    const localeKeys = getAllKeys(App.i18n.getTranslations()[locale] || {});
+    const missing = enKeys.filter(k => !localeKeys.includes(k));
+    assert(`${locale} has all keys (missing: ${missing.length})`, missing.length === 0, missing.join(', '));
+  });
+
+  function getAllKeys(obj, prefix) {
+    prefix = prefix || '';
+    let keys = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const full = prefix ? prefix + '.' + k : k;
+      if (typeof v === 'object' && v !== null) keys = keys.concat(getAllKeys(v, full));
+      else keys.push(full);
+    }
+    return keys;
+  }
+
   summary();
 }
 </script></body></html>
