@@ -1613,7 +1613,7 @@
             activeMethod = btn.dataset.method;
             methodBtns.forEach(b => b.classList.toggle('active', b === btn));
             Object.entries(panels).forEach(([key, panel]) => {
-              panel.style.display = key === activeMethod ? '' : 'none';
+              panel.classList.toggle('visible', key === activeMethod);
             });
           });
         });
@@ -1703,10 +1703,11 @@
             desc = App.i18n.t('input.caffeine_mg', locale);
           }
           return `<div class="intake-entry" data-id="${e.id}">
-            <span class="intake-time">${timeStr}</span>
-            <span class="intake-desc">${desc}</span>
-            <span class="intake-mg">${e.caffeineAmount} mg</span>
-            <button class="intake-delete" onclick="App.ui.deleteIntake('${e.id}')">&times;</button>
+            <div class="entry-info">
+              <span class="entry-time">${timeStr}</span>
+              <span class="entry-amount">${desc} — ${e.caffeineAmount} mg</span>
+            </div>
+            <button class="entry-delete" onclick="App.ui.deleteIntake('${e.id}')">&times;</button>
           </div>`;
         }).join('');
       }
@@ -1727,7 +1728,7 @@
 
         radios.forEach(r => r.addEventListener('change', () => {
           const preset = r.value;
-          customRow.style.display = preset === 'custom' ? '' : 'none';
+          customRow.classList.toggle('visible', preset === 'custom');
           smokerCheckbox.disabled = preset === 'ultra-fast';
           if (preset === 'ultra-fast') smokerCheckbox.checked = false;
           onMetabolismChange();
@@ -2027,7 +2028,7 @@
         document.getElementById('mod-contraceptives').checked = metab.modifiers.contraceptives;
         document.getElementById('mod-pregnancy').checked = metab.modifiers.pregnancy;
         if (metab.preset === 'custom') {
-          document.getElementById('custom-slider-row').style.display = '';
+          document.getElementById('custom-slider-row').classList.add('visible');
           document.getElementById('custom-half-life').value = metab.customHalfLife;
           document.getElementById('custom-half-life-display').textContent = `${metab.customHalfLife}h`;
         }
