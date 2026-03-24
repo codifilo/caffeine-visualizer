@@ -153,7 +153,11 @@
     }
 
     .btn-primary:hover {
-      opacity: 0.9;
+      opacity: 0.85;
+    }
+
+    button:hover {
+      opacity: 0.85;
     }
 
     .btn-secondary {
@@ -250,9 +254,9 @@
     }
 
     .method-btn.active {
-      color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
       border-color: var(--accent);
-      background-color: var(--bg-card);
     }
 
     .method-btn:hover {
@@ -323,7 +327,7 @@
     }
 
     .intake-entry .entry-delete:hover {
-      color: #e74c3c;
+      color: #ff4444;
     }
 
     #intake-empty {
@@ -515,12 +519,30 @@
         font-size: 1.1rem;
       }
 
-      .preset-grid {
-        grid-template-columns: repeat(2, 1fr);
+      .inline-group {
+        flex-direction: column;
+        align-items: stretch;
       }
 
       .method-toggle {
         flex-wrap: wrap;
+      }
+
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .intake-entry {
+        font-size: 0.8rem;
+        padding: 8px 10px;
+      }
+
+      .intake-entry .entry-time {
+        font-size: 0.72rem;
+      }
+
+      #caffeine-chart {
+        min-height: 250px;
       }
 
       .time-range-buttons {
