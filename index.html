@@ -1863,7 +1863,7 @@
               },
               y: {
                 min: 0,
-                suggestedMax: 400,
+                suggestedMax: 50,
                 grid: { color: colors.border },
                 ticks: { color: colors.muted }
               }
@@ -1959,35 +1959,45 @@
             fill: true, tension: 0.3
           },
           ...individualDatasets,
-          intakeMarkers,
-          {
-            label: App.i18n.t('chart.fda_limit', locale),
-            data: [{ x: start, y: 400 }, { x: end, y: 400 }],
-            borderColor: 'rgba(220, 80, 80, 0.5)',
-            borderWidth: 1, borderDash: [6, 4],
-            pointRadius: 0, fill: false
-          },
-          {
-            label: App.i18n.t('chart.moderate', locale),
-            data: [{ x: start, y: 200 }, { x: end, y: 200 }],
+          intakeMarkers
+        ];
+
+        // Reference lines via annotations (don't affect Y-axis scaling)
+        const refLines = {};
+        if (peakY > 150) {
+          refLines.moderate = {
+            type: 'line', yMin: 200, yMax: 200,
             borderColor: 'rgba(220, 200, 80, 0.3)',
             borderWidth: 1, borderDash: [4, 4],
-            pointRadius: 0, fill: false
-          }
-        ];
+            label: { display: true, content: App.i18n.t('chart.moderate', locale), position: 'end', color: 'rgba(220, 200, 80, 0.5)', font: { size: 10 } }
+          };
+        }
+        if (peakY > 300) {
+          refLines.fda = {
+            type: 'line', yMin: 400, yMax: 400,
+            borderColor: 'rgba(220, 80, 80, 0.5)',
+            borderWidth: 1, borderDash: [6, 4],
+            label: { display: true, content: App.i18n.t('chart.fda_limit', locale), position: 'end', color: 'rgba(220, 80, 80, 0.6)', font: { size: 10 } }
+          };
+        }
 
         chart.data.datasets = datasets;
         chart.options.scales.x.min = start;
         chart.options.scales.x.max = end;
 
-        // Now marker via annotation plugin
+        // Auto-scale Y-axis: use peak value with 10% headroom, minimum 50mg
+        const peakY = totalData.reduce((max, p) => Math.max(max, p.y), 0);
+        chart.options.scales.y.suggestedMax = Math.max(50, Math.ceil(peakY * 1.1 / 50) * 50);
+
+        // Annotations: Now marker + reference lines
         chart.options.plugins.annotation = {
           annotations: {
             now: {
               type: 'line', xMin: new Date(), xMax: new Date(),
               borderColor: colors.text, borderWidth: 1, borderDash: [4, 4],
               label: { display: true, content: App.i18n.t('chart.now', locale), position: 'start', color: colors.muted, font: { size: 11 } }
-            }
+            },
+            ...refLines
           }
         };
 
