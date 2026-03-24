@@ -828,6 +828,135 @@
 
       return { loadIntakes, saveIntakes, loadMetabolism, saveMetabolism, loadTheme, saveTheme, loadLocale, saveLocale };
     })();
+
+    App.i18n = (function() {
+      const TRANSLATIONS = {
+        en: {
+          header: { title: 'Caffeine Visualizer' },
+          input: {
+            title: 'Add Caffeine Intake',
+            time: 'Time',
+            method: {
+              direct: 'Direct (mg)',
+              brew: 'Brew',
+              other: 'Other'
+            },
+            caffeine_mg: 'Caffeine (mg)',
+            coffee_grams: 'Coffee (g)',
+            brew_method: 'Brew Method',
+            estimated: 'Estimated: \u2014 mg',
+            source: 'Source',
+            contains: 'Contains: \u2014 mg',
+            add: 'Add Intake'
+          },
+          brew: {
+            espresso: 'Espresso',
+            filter: 'Filter / Drip',
+            french_press: 'French Press',
+            cold_brew: 'Cold Brew',
+            moka_pot: 'Moka Pot',
+            instant: 'Instant'
+          },
+          source: {
+            black_tea: 'Black Tea',
+            green_tea: 'Green Tea',
+            matcha: 'Matcha',
+            energy_drink: 'Energy Drink',
+            cola: 'Cola'
+          },
+          intake: {
+            title: "Today's Intakes",
+            empty: 'No caffeine intakes recorded yet.'
+          },
+          chart: {
+            title: 'Caffeine Level Over Time',
+            yAxis: 'Caffeine (mg)',
+            xAxis: 'Time',
+            total: 'Total caffeine',
+            fda_limit: 'FDA daily limit (400mg)',
+            moderate: 'Moderate (200mg)',
+            now: 'Now',
+            range: {
+              today: 'Today',
+              '24h': '24h',
+              '36h': '36h',
+              '48h': '48h'
+            }
+          },
+          metabolism: {
+            title: 'Metabolism Settings',
+            preset: 'CYP1A2 Preset',
+            ultra_fast: 'Ultra-fast',
+            fast: 'Fast',
+            average: 'Average',
+            slow: 'Slow',
+            very_slow: 'Very slow',
+            custom: 'Custom',
+            half_life: 'Half-life',
+            modifiers: 'Modifiers',
+            smoker: 'Smoker (faster metabolism)',
+            contraceptives: 'Oral contraceptives (slower)',
+            pregnancy: 'Pregnancy (much slower)',
+            info: 'Caffeine is metabolised primarily by CYP1A2 in the liver. The average half-life is ~5 hours but varies widely (2-12h) based on genetics, smoking, medications, and pregnancy.'
+          },
+          footer: {
+            disclaimer: 'This tool is for informational purposes only. It is not medical advice.',
+            model: 'Model: first-order elimination kinetics with configurable half-life.'
+          }
+        }
+      };
+
+      // Stub entries for supported locales so resolveLocale can match them
+      TRANSLATIONS['pt-PT'] = {};
+      TRANSLATIONS['pt-BR'] = {};
+
+      const supportedLocales = ['en', 'es', 'fr', 'it', 'de', 'pt-PT', 'pt-BR', 'zh', 'ja'];
+
+      function resolveLocale(browserLocale) {
+        if (!browserLocale) return 'en';
+        if (TRANSLATIONS[browserLocale]) return browserLocale;
+        const lang = browserLocale.split('-')[0];
+        if (lang === 'pt') return 'pt-BR';
+        const match = supportedLocales.find(l => l === lang || l.split('-')[0] === lang);
+        return match || 'en';
+      }
+
+      function t(key, locale) {
+        const keys = key.split('.');
+        let obj = TRANSLATIONS[locale || 'en'];
+        for (const k of keys) { if (!obj) return undefined; obj = obj[k]; }
+        if (obj === undefined) {
+          obj = TRANSLATIONS['en'];
+          for (const k of keys) { if (!obj) return key; obj = obj[k]; }
+        }
+        return obj !== undefined ? obj : key;
+      }
+
+      let currentLocale = 'en';
+
+      function apply(locale) {
+        currentLocale = locale || currentLocale;
+        document.documentElement.lang = currentLocale.split('-')[0];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const val = t(el.dataset.i18n, currentLocale);
+          if (typeof val === 'string') el.textContent = val;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          const val = t(el.dataset.i18nPlaceholder, currentLocale);
+          if (typeof val === 'string') el.placeholder = val;
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+          const val = t(el.dataset.i18nTitle, currentLocale);
+          if (typeof val === 'string') el.title = val;
+        });
+      }
+
+      function getLocale() { return currentLocale; }
+      function getTranslations() { return TRANSLATIONS; }
+      function addTranslations(locale, obj) { TRANSLATIONS[locale] = obj; }
+
+      return { supportedLocales, resolveLocale, t, apply, getLocale, getTranslations, addTranslations };
+    })();
   </script>
 </body>
 </html>

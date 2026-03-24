@@ -105,6 +105,20 @@ function runTests(App) {
   localStorage.removeItem('caffeine-intakes');
   localStorage.removeItem('caffeine-metabolism');
 
+  suite('App.i18n — Locale Detection');
+  assert('has 9 supported locales', App.i18n.supportedLocales.length === 9);
+  assert('resolves pt-BR exactly', App.i18n.resolveLocale('pt-BR') === 'pt-BR');
+  assert('resolves bare pt to pt-BR', App.i18n.resolveLocale('pt') === 'pt-BR');
+  assert('resolves pt-PT exactly', App.i18n.resolveLocale('pt-PT') === 'pt-PT');
+  assert('resolves pt-AO to pt-BR', App.i18n.resolveLocale('pt-AO') === 'pt-BR');
+  assert('resolves es-MX to es', App.i18n.resolveLocale('es-MX') === 'es');
+  assert('resolves unknown to en', App.i18n.resolveLocale('xx-YY') === 'en');
+
+  suite('App.i18n — Translations');
+  assert('en has header.title', App.i18n.t('header.title', 'en') !== undefined);
+  assert('en has input.add', App.i18n.t('input.add', 'en') !== undefined);
+  assert('en has metabolism.slow', App.i18n.t('metabolism.slow', 'en') !== undefined);
+
   summary();
 }
 </script></body></html>
