@@ -724,7 +724,79 @@
   </footer>
 
   <script>
-    /* JS modules will be added in subsequent tasks */
+    var App = App || {};
+
+    App.data = (function() {
+      const brewingMethods = {
+        espresso:     { mgPerGram: 11, typicalDose: 8 },
+        filter:       { mgPerGram: 7,  typicalDose: 11 },
+        french_press: { mgPerGram: 6,  typicalDose: 13.5 },
+        cold_brew:    { mgPerGram: 7,  typicalDose: 17.5 },
+        moka_pot:     { mgPerGram: 10, typicalDose: 9 },
+        instant:      { mgPerGram: 35, typicalDose: 2.5 }
+      };
+
+      const otherSources = {
+        black_tea:    { caffeine: 47 },
+        green_tea:    { caffeine: 28 },
+        matcha:       { caffeine: 70 },
+        energy_drink: { caffeine: 80 },
+        cola:         { caffeine: 34 }
+      };
+
+      function calculateCaffeine(method, grams) {
+        return brewingMethods[method].mgPerGram * grams;
+      }
+
+      return { brewingMethods, otherSources, calculateCaffeine };
+    })();
+
+    App.metabolism = (function() {
+      const T_ABS = 0.375; // absorption half-life in hours
+      const LN2 = Math.LN2;
+
+      const presets = {
+        'ultra-fast': { halfLife: 2.75, label: '*1A/*1A + smoker' },
+        'fast':       { halfLife: 3.5,  label: '*1A/*1A' },
+        'average':    { halfLife: 5,    label: '*1A/*1F' },
+        'slow':       { halfLife: 7,    label: '*1F/*1F' },
+        'very-slow':  { halfLife: 9,    label: '*1F/*1F + modifiers' },
+        'custom':     { halfLife: 5,    label: 'Custom' }
+      };
+
+      const modifiers = {
+        smoker:         0.7,
+        contraceptives: 1.5,
+        pregnancy:      2.0
+      };
+
+      function getEffectiveHalfLife(preset, activeModifiers, customValue) {
+        let base = preset === 'custom' ? (customValue || 5) : presets[preset].halfLife;
+        for (const [mod, factor] of Object.entries(modifiers)) {
+          if (activeModifiers[mod]) {
+            if (mod === 'smoker' && preset === 'ultra-fast') continue;
+            base *= factor;
+          }
+        }
+        return base;
+      }
+
+      function caffeineAt(dose, t, halfLife) {
+        if (t <= 0) return 0;
+        const kAbs = LN2 / T_ABS;
+        const kElim = LN2 / halfLife;
+        return (dose * kAbs / (kAbs - kElim)) * (Math.exp(-kElim * t) - Math.exp(-kAbs * t));
+      }
+
+      function findPeak(dose, halfLife) {
+        const kAbs = LN2 / T_ABS;
+        const kElim = LN2 / halfLife;
+        const tPeak = Math.log(kAbs / kElim) / (kAbs - kElim);
+        return { time: tPeak, value: caffeineAt(dose, tPeak, halfLife) };
+      }
+
+      return { presets, modifiers, getEffectiveHalfLife, caffeineAt, findPeak };
+    })();
   </script>
 </body>
 </html>

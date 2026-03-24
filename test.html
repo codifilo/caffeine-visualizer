@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head><title>Tests</title>
+<style>
+  body { font-family: monospace; padding: 20px; }
+  .pass { color: green; } .fail { color: red; font-weight: bold; }
+  .suite { margin: 10px 0; font-weight: bold; }
+</style></head>
+<body>
+<h1>Caffeine Visualizer Tests</h1>
+<div id="results"></div>
+<iframe id="app" src="index.html" style="display:none"></iframe>
+<script>
+const results = document.getElementById('results');
+let passed = 0, failed = 0;
+
+function assert(name, condition, detail) {
+  if (condition) { passed++; log(name, 'pass'); }
+  else { failed++; log(name, 'fail', detail); }
+}
+function assertApprox(name, actual, expected, tolerance) {
+  const ok = Math.abs(actual - expected) <= tolerance;
+  assert(name, ok, `expected ~${expected}, got ${actual}`);
+}
+function suite(name) { const d = document.createElement('div'); d.className = 'suite'; d.textContent = name; results.appendChild(d); }
+function log(name, status, detail) {
+  const d = document.createElement('div');
+  d.className = status;
+  d.textContent = `${status === 'pass' ? '\u2713' : '\u2717'} ${name}${detail ? ' \u2014 ' + detail : ''}`;
+  results.appendChild(d);
+}
+function summary() {
+  const d = document.createElement('div');
+  d.style.marginTop = '20px'; d.style.fontWeight = 'bold';
+  d.textContent = `${passed} passed, ${failed} failed`;
+  d.className = failed ? 'fail' : 'pass';
+  results.appendChild(d);
+}
+
+document.getElementById('app').addEventListener('load', () => {
+  const App = document.getElementById('app').contentWindow.App;
+  runTests(App);
+});
+
+function runTests(App) {
+  suite('App.data \u2014 Brewing Methods');
+  assert('has 6 brewing methods', Object.keys(App.data.brewingMethods).length === 6);
+  assert('espresso mg/g is 11', App.data.brewingMethods.espresso.mgPerGram === 11);
+  assert('instant mg/g is 35', App.data.brewingMethods.instant.mgPerGram === 35);
+  assert('espresso typical dose is 8g', App.data.brewingMethods.espresso.typicalDose === 8);
+
+  suite('App.data \u2014 Non-Coffee Sources');
+  assert('has 5 sources', Object.keys(App.data.otherSources).length === 5);
+  assert('green tea is 28mg', App.data.otherSources.green_tea.caffeine === 28);
+  assert('energy drink is 80mg', App.data.otherSources.energy_drink.caffeine === 80);
+
+  suite('App.data \u2014 Caffeine Calculation');
+  assertApprox('espresso 14g = 154mg', App.data.calculateCaffeine('espresso', 14), 154, 0.1);
+  assertApprox('filter 12g = 84mg', App.data.calculateCaffeine('filter', 12), 84, 0.1);
+
+  suite('App.metabolism \u2014 Presets');
+  assert('has 6 presets', Object.keys(App.metabolism.presets).length === 6);
+  assert('average half-life is 5', App.metabolism.presets.average.halfLife === 5);
+  assert('slow half-life is 7', App.metabolism.presets.slow.halfLife === 7);
+
+  suite('App.metabolism \u2014 Effective Half-Life');
+  assertApprox('average no modifiers = 5h', App.metabolism.getEffectiveHalfLife('average', {}), 5, 0.01);
+  assertApprox('slow + contraceptives = 10.5h', App.metabolism.getEffectiveHalfLife('slow', { contraceptives: true }), 10.5, 0.01);
+  assertApprox('fast + smoker = 2.45h', App.metabolism.getEffectiveHalfLife('fast', { smoker: true }), 2.45, 0.01);
+  assert('ultra-fast ignores smoker', App.metabolism.getEffectiveHalfLife('ultra-fast', { smoker: true }) === 2.75);
+
+  suite('App.metabolism \u2014 Bateman Equation');
+  assertApprox('C(0) = 0', App.metabolism.caffeineAt(100, 0, 5), 0, 0.1);
+  assertApprox('C(-1) = 0', App.metabolism.caffeineAt(100, -1, 5), 0, 0.01);
+  const peak = App.metabolism.findPeak(100, 5);
+  assertApprox('peak near 100mg for 100mg dose', peak.value, 100, 10);
+  assertApprox('peak around 0.5-0.8h', peak.time, 0.65, 0.25);
+  assertApprox('C(25h) near 0', App.metabolism.caffeineAt(100, 25, 5), 0, 5);
+  const atHalfLife = App.metabolism.caffeineAt(100, peak.time + 5, 5);
+  assertApprox('at peak+halfLife, ~50% of peak', atHalfLife / peak.value, 0.5, 0.1);
+
+  summary();
+}
+</script></body></html>
