@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caffeine Visualizer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.7/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.1.0/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    /* ========================================
+       CSS Custom Properties & Theming
+       ======================================== */
+    [data-theme="dark"] {
+      --bg: #0f0f1a;
+      --bg-card: #1a1a2e;
+      --bg-input: #252540;
+      --accent: #c0935a;
+      --text: #e8e8e8;
+      --text-muted: #888888;
+      --border: #333333;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f2ed;
+      --bg-card: #ffffff;
+      --bg-input: #f0ede6;
+      --accent: #c0935a;
+      --text: #2a2a2a;
+      --text-muted: #666666;
+      --border: #d4d0c8;
+    }
+
+    /* ========================================
+       Reset & Base
+       ======================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ========================================
+       Layout
+       ======================================== */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ========================================
+       Card
+       ======================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    /* ========================================
+       Form Elements
+       ======================================== */
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="text"],
+    select {
+      background-color: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.3s ease;
+      width: 100%;
+    }
+
+    input[type="number"]:focus,
+    input[type="datetime-local"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    /* ========================================
+       Buttons
+       ======================================== */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      width: 100%;
+      padding: 10px 16px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    .btn-icon {
+      background: none;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 1.1rem;
+    }
+
+    .btn-icon:hover {
+      color: var(--accent);
+    }
+
+    /* ========================================
+       Header
+       ======================================== */
+    #app-header {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #app-header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #lang-picker {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      background-color: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    #theme-toggle {
+      background: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    #theme-toggle:hover {
+      color: var(--accent);
+    }
+
+    /* ========================================
+       Input Method Toggle
+       ======================================== */
+    .method-toggle {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .method-btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .method-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    .method-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .input-mode {
+      display: none;
+    }
+
+    .input-mode.visible {
+      display: block;
+    }
+
+    .estimated-mg {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ========================================
+       Intake List
+       ======================================== */
+    #intake-entries {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .intake-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .intake-entry .entry-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .intake-entry .entry-time {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .intake-entry .entry-amount {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .intake-entry .entry-delete {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .intake-entry .entry-delete:hover {
+      color: #e74c3c;
+    }
+
+    #intake-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    /* ========================================
+       Chart Panel
+       ======================================== */
+    .time-range-buttons {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .time-range-buttons button {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .time-range-buttons button.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .time-range-buttons button:hover {
+      border-color: var(--accent);
+    }
+
+    #caffeine-chart {
+      width: 100%;
+      max-height: 320px;
+    }
+
+    /* ========================================
+       Metabolism Panel
+       ======================================== */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-grid label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .preset-grid label:hover {
+      border-color: var(--accent);
+    }
+
+    .preset-grid input[type="radio"] {
+      accent-color: var(--accent);
+    }
+
+    .preset-grid input[type="radio"]:checked + span {
+      color: var(--accent);
+    }
+
+    .modifier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .modifier-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .modifier-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    #custom-slider-row {
+      display: none;
+      margin-bottom: 14px;
+    }
+
+    #custom-slider-row.visible {
+      display: block;
+    }
+
+    .slider-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .slider-display span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .info-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       Footer
+       ======================================== */
+    #app-footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      text-align: center;
+    }
+
+    #app-footer p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       Utility
+       ======================================== */
+    .hidden {
+      display: none !important;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .inline-group .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* ========================================
+       Responsive
+       ======================================== */
+    @media (max-width: 768px) {
+      #app-header h1 {
+        font-size: 1.1rem;
+      }
+
+      .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .method-toggle {
+        flex-wrap: wrap;
+      }
+
+      .time-range-buttons {
+        flex-wrap: wrap;
+      }
+
+      .time-range-buttons button {
+        flex: 1 1 calc(50% - 4px);
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      main {
+        padding: 0 12px 24px;
+      }
+
+      #app-header {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================
+       Header
+       ======================================== -->
+  <header id="app-header">
+    <h1>&#9749; Caffeine Visualizer</h1>
+    <div class="header-controls">
+      <select id="lang-picker" aria-label="Language">
+        <option value="en">English</option>
+        <option value="es">Espa&#241;ol</option>
+        <option value="fr">Fran&#231;ais</option>
+        <option value="it">Italiano</option>
+        <option value="de">Deutsch</option>
+        <option value="pt-PT">Portugu&#234;s (PT)</option>
+        <option value="pt-BR">Portugu&#234;s (BR)</option>
+        <option value="zh">&#20013;&#25991;</option>
+        <option value="ja">&#26085;&#26412;&#35486;</option>
+      </select>
+      <button id="theme-toggle" aria-label="Toggle theme">&#9790;</button>
+    </div>
+  </header>
+
+  <!-- ========================================
+       Main Content
+       ======================================== -->
+  <main>
+    <!-- Input Panel -->
+    <section id="input-panel" class="card">
+      <h2 data-i18n="input.title">Add Caffeine Intake</h2>
+
+      <div class="form-group">
+        <label data-i18n="input.time">Time</label>
+        <input type="datetime-local" id="intake-time">
+      </div>
+
+      <div class="method-toggle">
+        <button class="method-btn active" data-method="direct" data-i18n="input.method.direct">Direct (mg)</button>
+        <button class="method-btn" data-method="brew" data-i18n="input.method.brew">Brew</button>
+        <button class="method-btn" data-method="other" data-i18n="input.method.other">Other</button>
+      </div>
+
+      <!-- Direct input mode -->
+      <div id="input-direct" class="input-mode visible">
+        <div class="form-group">
+          <label data-i18n="input.caffeine_mg">Caffeine (mg)</label>
+          <input type="number" id="caffeine-mg" min="1" max="2000" placeholder="mg">
+        </div>
+      </div>
+
+      <!-- Brew input mode -->
+      <div id="input-brew" class="input-mode">
+        <div class="inline-group" style="margin-bottom: 14px;">
+          <div class="form-group">
+            <label data-i18n="input.coffee_grams">Coffee (g)</label>
+            <input type="number" id="coffee-grams" min="1" max="100" placeholder="g">
+          </div>
+          <div class="form-group">
+            <label data-i18n="input.brew_method">Brew Method</label>
+            <select id="brew-method">
+              <option value="espresso" data-i18n="brew.espresso">Espresso</option>
+              <option value="filter" data-i18n="brew.filter">Filter / Drip</option>
+              <option value="french_press" data-i18n="brew.french_press">French Press</option>
+              <option value="cold_brew" data-i18n="brew.cold_brew">Cold Brew</option>
+              <option value="moka_pot" data-i18n="brew.moka_pot">Moka Pot</option>
+              <option value="instant" data-i18n="brew.instant">Instant</option>
+            </select>
+          </div>
+        </div>
+        <span id="estimated-mg" class="estimated-mg" data-i18n="input.estimated">Estimated: &mdash; mg</span>
+      </div>
+
+      <!-- Other sources input mode -->
+      <div id="input-other" class="input-mode">
+        <div class="form-group">
+          <label data-i18n="input.source">Source</label>
+          <select id="other-source">
+            <option value="black_tea" data-i18n="source.black_tea">Black Tea</option>
+            <option value="green_tea" data-i18n="source.green_tea">Green Tea</option>
+            <option value="matcha" data-i18n="source.matcha">Matcha</option>
+            <option value="energy_drink" data-i18n="source.energy_drink">Energy Drink</option>
+            <option value="cola" data-i18n="source.cola">Cola</option>
+          </select>
+        </div>
+        <span id="other-caffeine-display" class="estimated-mg" data-i18n="input.contains">Contains: &mdash; mg</span>
+      </div>
+
+      <button id="add-intake" class="btn-primary" data-i18n="input.add" style="margin-top: 14px;">Add Intake</button>
+    </section>
+
+    <!-- Intake List -->
+    <section id="intake-list" class="card">
+      <h2 data-i18n="intake.title">Today's Intakes</h2>
+      <div id="intake-entries"></div>
+      <p id="intake-empty" data-i18n="intake.empty">No caffeine intakes recorded yet.</p>
+    </section>
+
+    <!-- Chart Panel -->
+    <section id="chart-panel" class="card">
+      <h2 data-i18n="chart.title">Caffeine Level Over Time</h2>
+      <div id="time-range-buttons" class="time-range-buttons">
+        <button class="btn-secondary active" data-range="today" data-i18n="chart.range.today">Today</button>
+        <button class="btn-secondary" data-range="24" data-i18n="chart.range.24h">24h</button>
+        <button class="btn-secondary" data-range="36" data-i18n="chart.range.36h">36h</button>
+        <button class="btn-secondary" data-range="48" data-i18n="chart.range.48h">48h</button>
+      </div>
+      <canvas id="caffeine-chart"></canvas>
+    </section>
+
+    <!-- Metabolism Settings -->
+    <section id="metabolism-panel" class="card">
+      <h2 data-i18n="metabolism.title">Metabolism Settings</h2>
+
+      <label data-i18n="metabolism.preset" style="margin-bottom: 8px;">CYP1A2 Preset</label>
+      <div class="preset-grid">
+        <label>
+          <input type="radio" name="cyp-preset" value="ultra-fast">
+          <span data-i18n="metabolism.ultra_fast">Ultra-fast</span>
+        </label>
+        <label>
+          <input type="radio" name="cyp-preset" value="fast">
+          <span data-i18n="metabolism.fast">Fast</span>
+        </label>
+        <label>
+          <input type="radio" name="cyp-preset" value="average" checked>
+          <span data-i18n="metabolism.average">Average</span>
+        </label>
+        <label>
+          <input type="radio" name="cyp-preset" value="slow">
+          <span data-i18n="metabolism.slow">Slow</span>
+        </label>
+        <label>
+          <input type="radio" name="cyp-preset" value="very-slow">
+          <span data-i18n="metabolism.very_slow">Very slow</span>
+        </label>
+        <label>
+          <input type="radio" name="cyp-preset" value="custom">
+          <span data-i18n="metabolism.custom">Custom</span>
+        </label>
+      </div>
+
+      <div id="custom-slider-row">
+        <div class="slider-display">
+          <span data-i18n="metabolism.half_life">Half-life</span>
+          <span id="custom-half-life-display">5.0h</span>
+        </div>
+        <input type="range" id="custom-half-life" min="2" max="12" step="0.5" value="5">
+      </div>
+
+      <label data-i18n="metabolism.modifiers" style="margin-bottom: 8px;">Modifiers</label>
+      <div class="modifier-list">
+        <label class="modifier-item">
+          <input type="checkbox" id="mod-smoker">
+          <span data-i18n="metabolism.smoker">Smoker (faster metabolism)</span>
+        </label>
+        <label class="modifier-item">
+          <input type="checkbox" id="mod-contraceptives">
+          <span data-i18n="metabolism.contraceptives">Oral contraceptives (slower)</span>
+        </label>
+        <label class="modifier-item">
+          <input type="checkbox" id="mod-pregnancy">
+          <span data-i18n="metabolism.pregnancy">Pregnancy (much slower)</span>
+        </label>
+      </div>
+
+      <div class="info-box" data-i18n="metabolism.info">
+        Caffeine is metabolised primarily by CYP1A2 in the liver. The average half-life is ~5 hours but varies widely (2-12h) based on genetics, smoking, medications, and pregnancy.
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================
+       Footer
+       ======================================== -->
+  <footer id="app-footer">
+    <p data-i18n="footer.disclaimer">This tool is for informational purposes only. It is not medical advice.</p>
+    <p data-i18n="footer.model">Model: first-order elimination kinetics with configurable half-life.</p>
+  </footer>
+
+  <script>
+    /* JS modules will be added in subsequent tasks */
+  </script>
+</body>
+</html>
