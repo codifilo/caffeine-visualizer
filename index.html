@@ -100,7 +100,6 @@
       padding: 8px 12px;
       font-size: 0.9rem;
       font-family: inherit;
-      outline: none;
       transition: border-color 0.2s ease, background-color 0.3s ease;
       width: 100%;
     }
@@ -108,7 +107,10 @@
     input[type="number"]:focus,
     input[type="datetime-local"]:focus,
     input[type="text"]:focus,
+    input[type="range"]:focus,
     select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
       border-color: var(--accent);
     }
 
@@ -479,6 +481,21 @@
       display: none !important;
     }
 
+    .section-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .mt-14 {
+      margin-top: 14px;
+    }
+
+    .mb-14 {
+      margin-bottom: 14px;
+    }
+
     .inline-group {
       display: flex;
       gap: 10px;
@@ -559,11 +576,11 @@
       <h2 data-i18n="input.title">Add Caffeine Intake</h2>
 
       <div class="form-group">
-        <label data-i18n="input.time">Time</label>
+        <label for="intake-time" data-i18n="input.time">Time</label>
         <input type="datetime-local" id="intake-time">
       </div>
 
-      <div class="method-toggle">
+      <div class="method-toggle" role="group" aria-label="Input method">
         <button class="method-btn active" data-method="direct" data-i18n="input.method.direct">Direct (mg)</button>
         <button class="method-btn" data-method="brew" data-i18n="input.method.brew">Brew</button>
         <button class="method-btn" data-method="other" data-i18n="input.method.other">Other</button>
@@ -572,20 +589,20 @@
       <!-- Direct input mode -->
       <div id="input-direct" class="input-mode visible">
         <div class="form-group">
-          <label data-i18n="input.caffeine_mg">Caffeine (mg)</label>
+          <label for="caffeine-mg" data-i18n="input.caffeine_mg">Caffeine (mg)</label>
           <input type="number" id="caffeine-mg" min="1" max="2000" placeholder="mg">
         </div>
       </div>
 
       <!-- Brew input mode -->
       <div id="input-brew" class="input-mode">
-        <div class="inline-group" style="margin-bottom: 14px;">
+        <div class="inline-group mb-14">
           <div class="form-group">
-            <label data-i18n="input.coffee_grams">Coffee (g)</label>
+            <label for="coffee-grams" data-i18n="input.coffee_grams">Coffee (g)</label>
             <input type="number" id="coffee-grams" min="1" max="100" placeholder="g">
           </div>
           <div class="form-group">
-            <label data-i18n="input.brew_method">Brew Method</label>
+            <label for="brew-method" data-i18n="input.brew_method">Brew Method</label>
             <select id="brew-method">
               <option value="espresso" data-i18n="brew.espresso">Espresso</option>
               <option value="filter" data-i18n="brew.filter">Filter / Drip</option>
@@ -602,7 +619,7 @@
       <!-- Other sources input mode -->
       <div id="input-other" class="input-mode">
         <div class="form-group">
-          <label data-i18n="input.source">Source</label>
+          <label for="other-source" data-i18n="input.source">Source</label>
           <select id="other-source">
             <option value="black_tea" data-i18n="source.black_tea">Black Tea</option>
             <option value="green_tea" data-i18n="source.green_tea">Green Tea</option>
@@ -614,7 +631,7 @@
         <span id="other-caffeine-display" class="estimated-mg" data-i18n="input.contains">Contains: &mdash; mg</span>
       </div>
 
-      <button id="add-intake" class="btn-primary" data-i18n="input.add" style="margin-top: 14px;">Add Intake</button>
+      <button id="add-intake" class="btn-primary mt-14" data-i18n="input.add">Add Intake</button>
     </section>
 
     <!-- Intake List -->
@@ -627,20 +644,20 @@
     <!-- Chart Panel -->
     <section id="chart-panel" class="card">
       <h2 data-i18n="chart.title">Caffeine Level Over Time</h2>
-      <div id="time-range-buttons" class="time-range-buttons">
+      <div id="time-range-buttons" class="time-range-buttons" role="group" aria-label="Time range">
         <button class="btn-secondary active" data-range="today" data-i18n="chart.range.today">Today</button>
         <button class="btn-secondary" data-range="24" data-i18n="chart.range.24h">24h</button>
         <button class="btn-secondary" data-range="36" data-i18n="chart.range.36h">36h</button>
         <button class="btn-secondary" data-range="48" data-i18n="chart.range.48h">48h</button>
       </div>
-      <canvas id="caffeine-chart"></canvas>
+      <canvas id="caffeine-chart" role="img" aria-label="Caffeine level over time chart"></canvas>
     </section>
 
     <!-- Metabolism Settings -->
     <section id="metabolism-panel" class="card">
       <h2 data-i18n="metabolism.title">Metabolism Settings</h2>
 
-      <label data-i18n="metabolism.preset" style="margin-bottom: 8px;">CYP1A2 Preset</label>
+      <span class="section-label" data-i18n="metabolism.preset">CYP1A2 Preset</span>
       <div class="preset-grid">
         <label>
           <input type="radio" name="cyp-preset" value="ultra-fast">
@@ -676,7 +693,7 @@
         <input type="range" id="custom-half-life" min="2" max="12" step="0.5" value="5">
       </div>
 
-      <label data-i18n="metabolism.modifiers" style="margin-bottom: 8px;">Modifiers</label>
+      <span class="section-label" data-i18n="metabolism.modifiers">Modifiers</span>
       <div class="modifier-list">
         <label class="modifier-item">
           <input type="checkbox" id="mod-smoker">
